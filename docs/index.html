@@ -11,7 +11,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Inter:wght@400;500&family=Inter+Tight:wght@600&family=Instrument+Serif:ital@1&family=JetBrains+Mono&display=swap" rel="stylesheet">
 <style>
   /* ── CONFIG ─────────────────────────────────────────────── */
-  /* Set KIT_FORM_ID in the <script> at the bottom to turn on the email gate. */
   :root { --bg:#000; --fg:#fff; --dim:#8a8a8a; --line:#2a2a2a; --accent:#1f7a4d; }
   * { box-sizing:border-box; margin:0; padding:0 }
   body { background:var(--bg); color:var(--fg); font:16px/1.6 Inter,system-ui,sans-serif; -webkit-font-smoothing:antialiased }
@@ -35,14 +34,9 @@
   .gate { border:1px solid var(--fg); padding:32px; margin:56px 0 24px }
   .gate h2 { font:700 20px Syncopate,sans-serif; letter-spacing:.05em; margin-bottom:6px }
   .gate p { color:var(--dim); margin-bottom:20px }
-  form { display:flex; gap:10px; flex-wrap:wrap }
-  input[type=email] { flex:1 1 260px; background:transparent; border:1px solid var(--line); color:var(--fg); padding:14px 16px; font:16px Inter,sans-serif; outline:none }
-  input[type=email]:focus { border-color:var(--fg) }
   .btn { display:inline-block; background:var(--fg); color:#000; border:0; padding:14px 22px; font:700 12px Syncopate,sans-serif; letter-spacing:.15em; cursor:pointer; text-decoration:none }
   .btn:hover { background:var(--accent); color:var(--fg) }
   .btn.ghost { background:transparent; color:var(--fg); border:1px solid var(--fg) }
-  .unlocked { display:none }
-  .unlocked.on { display:block }
   pre { position:relative; background:#0b0b0b; border:1px solid var(--line); padding:16px 72px 16px 16px; white-space:pre-wrap; word-break:break-all; font:13px/1.5 "JetBrains Mono",monospace; color:#dcdcdc; margin:16px 0 }
   .copy { position:absolute; top:16px; right:14px; font:700 10px Syncopate,sans-serif; letter-spacing:.15em; color:var(--dim); background:none; border:0; cursor:pointer }
   .row { display:flex; gap:12px; flex-wrap:wrap; margin-top:8px }
@@ -82,14 +76,8 @@
   </div>
 
   <section class="gate" id="get">
-    <div class="locked" id="locked">
+    <div>
       <h2>GET RELAY</h2>
-      <p>Drop your email and the install unlocks right here. You'll also get updates when new agents are added.</p>
-      <div id="kit-slot"></div>
-      <p class="fine">Already subscribed? <a href="#" id="skip" style="color:#fff">Show the install</a></p>
-    </div>
-    <div class="unlocked" id="unlocked">
-      <h2>YOU'RE IN</h2>
       <p>Paste this in Terminal, then fully quit and reopen Claude and say <b>run relay_doctor</b>.</p>
       <pre><button class="copy" data-copy="i1">COPY</button><span id="i1">curl -fsSL https://raw.githubusercontent.com/Dvy-01/relay-mcp/main/install.sh | bash</span></pre>
       <div class="row">
@@ -103,27 +91,7 @@
   <footer><span>Built by <a id="ig" href="https://instagram.com/davy.labs" target="_blank" rel="noopener">@davy.labs</a></span><span>MIT · <a href="https://github.com/Dvy-01/relay-mcp">GitHub</a></span></footer>
 </main>
 <script>
-  // ── CONFIG ──────────────────────────────────────────────────
-  const KIT_UID     = "e759702e23";   // Kit form embed uid. Empty = no email gate.
-  const KIT_HOST    = "davylabs.kit.com";
-  const IG_HANDLE   = "davy.labs";
-  // In Kit, set the form's "After subscribing" → redirect to: https://dvy-01.github.io/relay-mcp/?unlocked=1#get
-
   const $ = (id) => document.getElementById(id);
-  const unlock = () => { $("locked").style.display = "none"; $("unlocked").classList.add("on");
-                         try { localStorage.setItem("relay_unlocked", "1"); } catch {} };
-  if (IG_HANDLE) $("ig").href = "https://instagram.com/" + IG_HANDLE;
-
-  let stored = false; try { stored = localStorage.getItem("relay_unlocked") === "1"; } catch {}
-  const fromKit = new URLSearchParams(location.search).has("unlocked");
-  if (!KIT_UID || stored || fromKit) unlock();
-  else {
-    const sc = document.createElement("script");
-    sc.async = true; sc.dataset.uid = KIT_UID; sc.src = `https://${KIT_HOST}/${KIT_UID}/index.js`;
-    sc.onerror = unlock;               // if Kit is blocked/down, never lock people out
-    $("kit-slot").appendChild(sc);
-  }
-  $("skip").onclick = (e) => { e.preventDefault(); unlock(); };
   document.querySelectorAll(".copy").forEach(b => b.onclick = () => {
     navigator.clipboard.writeText($(b.dataset.copy).textContent).then(() => { b.textContent = "COPIED"; setTimeout(() => b.textContent = "COPY", 1500); });
   });
