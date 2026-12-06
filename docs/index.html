@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relay — make Claude the director</title>
+<meta name="description" content="Stop hitting Claude limits. Claude directs, Codex & Cursor do the heavy lifting. Free MCP server.">
+<meta property="og:title" content="Relay — make Claude the director">
+<meta property="og:description" content="Claude plans and reviews. Codex & Cursor execute. Free, one-line install.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+  /* ── CONFIG ─────────────────────────────────────────────── */
+  /* Set KIT_FORM_ID in the <script> at the bottom to turn on the email gate. */
+  :root { --bg:#000; --fg:#fff; --dim:#8a8a8a; --line:#2a2a2a; --accent:#1f7a4d; }
+  * { box-sizing:border-box; margin:0; padding:0 }
+  body { background:var(--bg); color:var(--fg); font:16px/1.6 Inter,system-ui,sans-serif; -webkit-font-smoothing:antialiased }
+  .wrap { max-width:880px; margin:0 auto; padding:72px 24px 48px }
+  .kicker { font:700 11px Syncopate,sans-serif; letter-spacing:.3em; color:var(--dim); text-transform:uppercase }
+  h1 { font:700 clamp(34px,6.5vw,64px)/1.05 Syncopate,sans-serif; letter-spacing:-.01em; margin:18px 0 20px }
+  h1 em { font-style:normal; color:transparent; -webkit-text-stroke:1.5px var(--fg) }
+  .lede { font-size:19px; color:#cfcfcf; max-width:600px }
+  svg.flow { width:100%; height:auto; margin:56px 0 12px }
+  svg.flow text { font-family:Syncopate,sans-serif; font-size:13px; fill:var(--fg); letter-spacing:.15em }
+  svg.flow .sub { font-family:Inter,sans-serif; font-size:12px; fill:var(--dim); letter-spacing:0 }
+  svg.flow .draw { stroke-dasharray:1200; stroke-dashoffset:1200; animation:draw 2.4s ease forwards }
+  @keyframes draw { to { stroke-dashoffset:0 } }
+  @media (prefers-reduced-motion:reduce){ svg.flow .draw{animation:none;stroke-dashoffset:0} }
+  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--line); border:1px solid var(--line); margin:48px 0 }
+  .cell { background:var(--bg); padding:24px }
+  @media (max-width:640px){ .grid{grid-template-columns:1fr} }
+  .cell b { display:block; font:700 12px Syncopate,sans-serif; letter-spacing:.15em; margin-bottom:8px }
+  .cell p { color:var(--dim); font-size:14px }
+  .gate { border:1px solid var(--fg); padding:32px; margin:56px 0 24px }
+  .gate h2 { font:700 20px Syncopate,sans-serif; letter-spacing:.05em; margin-bottom:6px }
+  .gate p { color:var(--dim); margin-bottom:20px }
+  form { display:flex; gap:10px; flex-wrap:wrap }
+  input[type=email] { flex:1 1 260px; background:transparent; border:1px solid var(--line); color:var(--fg); padding:14px 16px; font:16px Inter,sans-serif; outline:none }
+  input[type=email]:focus { border-color:var(--fg) }
+  .btn { display:inline-block; background:var(--fg); color:#000; border:0; padding:14px 22px; font:700 12px Syncopate,sans-serif; letter-spacing:.15em; cursor:pointer; text-decoration:none }
+  .btn:hover { background:var(--accent); color:var(--fg) }
+  .btn.ghost { background:transparent; color:var(--fg); border:1px solid var(--fg) }
+  .unlocked { display:none }
+  .unlocked.on { display:block }
+  pre { position:relative; background:#0b0b0b; border:1px solid var(--line); padding:16px 72px 16px 16px; white-space:pre-wrap; word-break:break-all; font:13px/1.5 "JetBrains Mono",monospace; color:#dcdcdc; margin:16px 0 }
+  .copy { position:absolute; top:16px; right:14px; font:700 10px Syncopate,sans-serif; letter-spacing:.15em; color:var(--dim); background:none; border:0; cursor:pointer }
+  .row { display:flex; gap:12px; flex-wrap:wrap; margin-top:8px }
+  .fine { color:var(--dim); font-size:13px; margin-top:12px }
+  footer { border-top:1px solid var(--line); margin-top:64px; padding-top:20px; display:flex; justify-content:space-between; color:var(--dim); font-size:13px }
+  footer a { color:var(--fg) }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="kicker">Free · MCP server · macOS & Linux</div>
+  <h1>Stop hitting<br>Claude <em>limits</em>.</h1>
+  <p class="lede">Relay makes Claude the director. It plans, writes the spec and reviews the result, while Codex, Cursor or Antigravity do the heavy lifting on your machine. Claude reads a short report, not 50k tokens of code.</p>
+
+  <svg class="flow" viewBox="0 0 880 190" fill="none" stroke="#fff" stroke-width="1.5" aria-label="You to Claude to Relay to Codex, Cursor and Antigravity, and back as a short report">
+    <rect class="draw" x="10" y="60" width="150" height="70"/>
+    <text x="85" y="92" text-anchor="middle" stroke="none">YOU</text>
+    <text class="sub" x="85" y="112" text-anchor="middle" stroke="none">the idea</text>
+    <rect class="draw" x="250" y="60" width="170" height="70"/>
+    <text x="335" y="92" text-anchor="middle" stroke="none">CLAUDE</text>
+    <text class="sub" x="335" y="112" text-anchor="middle" stroke="none">director</text>
+    <rect class="draw" x="510" y="60" width="130" height="70" stroke-dasharray="4 4"/>
+    <text x="575" y="100" text-anchor="middle" stroke="none">RELAY</text>
+    <rect class="draw" x="720" y="10" width="150" height="44"/><text x="795" y="37" text-anchor="middle" stroke="none">CODEX</text>
+    <rect class="draw" x="720" y="73" width="150" height="44"/><text x="795" y="100" text-anchor="middle" stroke="none">CURSOR</text>
+    <rect class="draw" x="720" y="136" width="150" height="44"/><text x="795" y="163" text-anchor="middle" stroke="none">ANTIGRAVITY</text>
+    <path class="draw" d="M160 95H250M420 85H510M640 95L720 32M640 95H720M640 95L720 158"/>
+    <path class="draw" d="M700 112 C 600 185, 420 185, 335 130" stroke-dasharray="3 5" stroke="#8a8a8a"/>
+    <text class="sub" x="520" y="182" text-anchor="middle" stroke="none">≤15-line report + git diff</text>
+  </svg>
+
+  <div class="grid">
+    <div class="cell"><b>~1–2K TOKENS / JOB</b><p>Claude writes the spec and reads the report. The coding, builds and debug loops burn the other tools' quotas.</p></div>
+    <div class="cell"><b>STAYS IN CONTROL</b><p>Every job ends with a verified check. Claude accepts, sends it back, or asks a second agent to review.</p></div>
+    <div class="cell"><b>PARALLEL</b><p>Run Codex and Cursor at the same time on independent tasks. Jobs keep running if Claude restarts.</p></div>
+    <div class="cell"><b>ZERO DEPS</b><p>One Node file. One-line install. Works with Claude Desktop and Claude Code.</p></div>
+  </div>
+
+  <section class="gate" id="get">
+    <div class="locked" id="locked">
+      <h2>GET RELAY</h2>
+      <p>Drop your email and the install unlocks right here. You'll also get updates when new agents are added.</p>
+      <form id="kit" method="post" target="kit-sink">
+        <input type="email" name="email_address" placeholder="you@email.com" required autocomplete="email">
+        <button class="btn" type="submit">UNLOCK</button>
+      </form>
+      <iframe name="kit-sink" title="" style="display:none"></iframe>
+    </div>
+    <div class="unlocked" id="unlocked">
+      <h2>YOU'RE IN</h2>
+      <p>Paste this in Terminal, then fully quit and reopen Claude and say <b>run relay_doctor</b>.</p>
+      <pre><button class="copy" data-copy="i1">COPY</button><span id="i1">curl -fsSL https://raw.githubusercontent.com/Dvy-01/relay-mcp/main/install.sh | bash</span></pre>
+      <div class="row">
+        <a class="btn" href="https://github.com/Dvy-01/relay-mcp" target="_blank" rel="noopener">VIEW ON GITHUB</a>
+        <a class="btn ghost" href="https://github.com/Dvy-01/relay-mcp/raw/main/skill/relay-director.zip">DIRECTOR SKILL</a>
+      </div>
+      <p class="fine">Needs Node 18+ and at least one of Codex, Cursor or Antigravity, logged in. The full guide is in the README.</p>
+    </div>
+  </section>
+
+  <footer><span>Built by <a id="ig" href="https://instagram.com/" target="_blank" rel="noopener">Davyjobe</a></span><span>MIT · <a href="https://github.com/Dvy-01/relay-mcp">GitHub</a></span></footer>
+</main>
+<script>
+  // ── CONFIG ──────────────────────────────────────────────────
+  const KIT_FORM_ID = "";          // e.g. "7654321" from Kit → Grow → Landing Pages & Forms → your form → Embed. Empty = no gate.
+  const IG_HANDLE   = "";          // e.g. "davyjobe"
+
+  const $ = (id) => document.getElementById(id);
+  const unlock = () => { $("locked").style.display = "none"; $("unlocked").classList.add("on");
+                         try { localStorage.setItem("relay_unlocked", "1"); } catch {} };
+  if (IG_HANDLE) $("ig").href = "https://instagram.com/" + IG_HANDLE;
+
+  let stored = false; try { stored = localStorage.getItem("relay_unlocked") === "1"; } catch {}
+  if (!KIT_FORM_ID || stored) unlock();
+  else {
+    const f = $("kit");
+    f.action = "https://app.kit.com/forms/" + KIT_FORM_ID + "/subscriptions";
+    f.addEventListener("submit", () => setTimeout(unlock, 600));
+  }
+  document.querySelectorAll(".copy").forEach(b => b.onclick = () => {
+    navigator.clipboard.writeText($(b.dataset.copy).textContent).then(() => { b.textContent = "COPIED"; setTimeout(() => b.textContent = "COPY", 1500); });
+  });
+</script>
+</body>
+</html>
