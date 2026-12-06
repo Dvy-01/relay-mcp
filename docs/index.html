@@ -84,11 +84,8 @@
     <div class="locked" id="locked">
       <h2>GET RELAY</h2>
       <p>Drop your email and the install unlocks right here. You'll also get updates when new agents are added.</p>
-      <form id="kit" method="post" target="kit-sink">
-        <input type="email" name="email_address" placeholder="you@email.com" required autocomplete="email">
-        <button class="btn" type="submit">UNLOCK</button>
-      </form>
-      <iframe name="kit-sink" title="" style="display:none"></iframe>
+      <div id="kit-slot"></div>
+      <p class="fine">Already subscribed? <a href="#" id="skip" style="color:#fff">Show the install</a></p>
     </div>
     <div class="unlocked" id="unlocked">
       <h2>YOU'RE IN</h2>
@@ -106,8 +103,10 @@
 </main>
 <script>
   // ── CONFIG ──────────────────────────────────────────────────
-  const KIT_FORM_ID = "";          // e.g. "7654321" from Kit → Grow → Landing Pages & Forms → your form → Embed. Empty = no gate.
-  const IG_HANDLE   = "";          // e.g. "davyjobe"
+  const KIT_UID     = "e759702e23";   // Kit form embed uid. Empty = no email gate.
+  const KIT_HOST    = "davylabs.kit.com";
+  const IG_HANDLE   = "";             // e.g. "davyjobe"
+  // In Kit, set the form's "After subscribing" → redirect to: https://dvy-01.github.io/relay-mcp/?unlocked=1#get
 
   const $ = (id) => document.getElementById(id);
   const unlock = () => { $("locked").style.display = "none"; $("unlocked").classList.add("on");
@@ -115,12 +114,15 @@
   if (IG_HANDLE) $("ig").href = "https://instagram.com/" + IG_HANDLE;
 
   let stored = false; try { stored = localStorage.getItem("relay_unlocked") === "1"; } catch {}
-  if (!KIT_FORM_ID || stored) unlock();
+  const fromKit = new URLSearchParams(location.search).has("unlocked");
+  if (!KIT_UID || stored || fromKit) unlock();
   else {
-    const f = $("kit");
-    f.action = "https://app.kit.com/forms/" + KIT_FORM_ID + "/subscriptions";
-    f.addEventListener("submit", () => setTimeout(unlock, 600));
+    const sc = document.createElement("script");
+    sc.async = true; sc.dataset.uid = KIT_UID; sc.src = `https://${KIT_HOST}/${KIT_UID}/index.js`;
+    sc.onerror = unlock;               // if Kit is blocked/down, never lock people out
+    $("kit-slot").appendChild(sc);
   }
+  $("skip").onclick = (e) => { e.preventDefault(); unlock(); };
   document.querySelectorAll(".copy").forEach(b => b.onclick = () => {
     navigator.clipboard.writeText($(b.dataset.copy).textContent).then(() => { b.textContent = "COPIED"; setTimeout(() => b.textContent = "COPY", 1500); });
   });
